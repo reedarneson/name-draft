@@ -1,0 +1,7 @@
+{
+  "name": "name-draft",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A loom that weaves a sentence into cloth, and can read it back out.",
+  "scripts": { "test": "node --test test/*.test.js", "collisions": "node test/collisions.js" }
+}

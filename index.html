@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-dye="indigo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name Draft</title>
+<meta name="description" content="A loom that weaves a sentence into cloth, and can read it back out.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'><path fill='%23e2ddcf' d='M0 0h4v4H0z'/><path fill='%23263a68' d='M0 0h2v1H0zM1 1h2v1H1zM2 2h2v1H2zM3 3h1v1H3zM0 3h1v1H0z'/></svg>">
+<style>
+  :root { --night: #0f1728; --weft: #263a68; --soft: #a9b4cf; --line: #3a4a73; --linen: #e8e4d8; --lamp: #ffcf5c; }
+  [data-dye=madder] { --night: #210d0c; --weft: #8e2c26; --soft: #d3aaa3; --line: #6b332e; }
+  [data-dye=walnut] { --night: #18110c; --weft: #543a28; --soft: #c4b19f; --line: #57432f; }
+  [data-dye=green]  { --night: #0c1912; --weft: #30543e; --soft: #a6c0ae; --line: #355742; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--night); color: var(--linen); transition: background .5s;
+    font: 1.0625rem/1.55 Optima, Candara, "Noto Sans", "Segoe UI", sans-serif; }
+  .in { padding-inline: clamp(1rem, 5vw, 4.5rem); }
+  header { padding-block: clamp(1.4rem, 4vw, 3rem) 1.4rem; }
+  h1 { font-size: 1.0625rem; font-weight: 400; color: var(--soft); margin: 0 0 .5rem; }
+  h1 b { color: var(--linen); font-weight: 600; }
+  textarea { display: block; width: 100%; resize: none; overflow: hidden; background: none; border: 0; border-bottom: 1px solid var(--line);
+    border-radius: 0; padding: .1em 0 .2em; color: var(--linen); font: inherit; font-size: clamp(1.7rem, 4.6vw, 3.5rem); line-height: 1.15; caret-color: var(--lamp); }
+  textarea::placeholder { color: var(--line); }
+  textarea:focus { outline: none; border-color: var(--lamp); }
+  #note { min-height: 1.55em; margin: .4rem 0 0; color: var(--soft); }
+
+  #strip { display: block; margin-bottom: 6px; }
+  .clip { overflow: hidden; }
+  #lamp { position: relative; overflow: hidden; touch-action: pan-y; cursor: crosshair;
+    background: radial-gradient(60rem 40rem at 50% 45%, #fff3c4, var(--lamp) 55%, #e8932f); }
+  #cloth { display: block; }
+  .weaving #cloth { animation: weave 2.2s linear both; }
+  @keyframes weave { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  .band { position: absolute; background: #fff; opacity: .2; pointer-events: none; display: none; }
+  .moth { position: absolute; left: -16px; top: -12px; width: 32px; height: 24px; pointer-events: none; filter: drop-shadow(0 2px 2px #0008); }
+  .moth .w { transform-origin: 16px 12px; animation: flap .16s ease-in-out infinite alternate; }
+  .moth.eating .w { animation-duration: 1.4s; }
+  @keyframes flap { to { transform: scaleX(.45); } }
+
+  .under { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; padding-block: 1.3rem 2.6rem; align-items: start; }
+  .label { color: var(--soft); margin: 0; }
+  #reading { display: block; font-size: 1.45rem; line-height: 1.3; min-height: 1.3em; overflow-wrap: anywhere; }
+  #cross { color: var(--soft); min-height: 1.55em; margin: .3rem 0 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; max-width: 31rem; }
+  button, .file { font: inherit; color: var(--linen); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: .4rem .85rem; cursor: pointer; white-space: nowrap; }
+  button:hover, .file:hover { border-color: var(--soft); }
+  #release { background: var(--lamp); border-color: var(--lamp); color: #2a1a00; }
+  button:focus-visible, .file:focus-within, .dyes input:focus-visible + span { outline: 2px solid var(--lamp); outline-offset: 2px; }
+  .file input, .dyes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .dyes { display: flex; gap: .3rem 1rem; flex-wrap: wrap; justify-content: flex-end; border: 0; margin: .3rem 0 0; padding: 0; width: 100%; }
+  .dyes legend { position: absolute; clip-path: inset(50%); }
+  .dyes span { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; color: var(--soft); border-radius: 2px; }
+  .dyes span::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; background: var(--c); border: 1px solid var(--soft); }
+  .dyes :checked + span { color: var(--linen); text-decoration: underline; text-underline-offset: .3em; }
+
+  main section { border-top: 1px solid var(--line); padding-block: 2.2rem 3.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem 3rem; }
+  section h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 .4rem; }
+  section p { margin: 0 0 .7rem; max-width: 38rem; color: #d5d3cb; }
+  @media (max-width: 760px) { .under { grid-template-columns: minmax(0, 1fr); } .tools, .dyes { justify-content: flex-start; } }
+  @media (prefers-reduced-motion: reduce) { .weaving #cloth, .moth .w { animation: none; } }
+</style>
+</head>
+<body>
+<header class="in">
+  <h1><b>Name Draft</b> weaves your words into cloth, and reads them back out.</h1>
+  <textarea id="words" rows="1" maxlength="80" spellcheck="false" autocomplete="off" aria-label="Words to weave" placeholder="type something to weave"></textarea>
+  <p id="note" role="status"></p>
+</header>
+<main>
+  <div class="clip"><canvas id="strip" aria-hidden="true"></canvas></div>
+  <div id="lamp">
+    <canvas id="cloth" role="img" aria-label="Woven cloth"></canvas>
+    <div class="band" id="col"></div><div class="band" id="row"></div>
+  </div>
+  <div class="in under">
+    <div>
+      <p class="label" id="label">Read back from the threads</p>
+      <output id="reading"></output>
+      <p id="cross"></p>
+    </div>
+    <div class="tools">
+      <button id="release">Release a moth</button>
+      <button id="mend">Mend</button>
+      <button id="png">Save cloth</button>
+      <label class="file">Read a saved cloth<input type="file" id="file" accept="image/png"></label>
+      <button id="wif">Save for a real loom</button>
+      <fieldset class="dyes"><legend>Dye</legend>
+        <label><input type="radio" name="dye" value="indigo" checked><span style="--c:#263a68">Indigo</span></label>
+        <label><input type="radio" name="dye" value="madder"><span style="--c:#8e2c26">Madder</span></label>
+        <label><input type="radio" name="dye" value="walnut"><span style="--c:#543a28">Walnut</span></label>
+        <label><input type="radio" name="dye" value="green"><span style="--c:#30543e">Weld over woad</span></label>
+      </fieldset>
+    </div>
+  </div>
+  <section class="in">
+    <div>
+      <h2>One thread, one bit</h2>
+      <p>This is overshot, the weave of old American coverlets. It has one rule: a thread on an odd shaft must sit beside a thread on an even one.</p>
+      <p>With four shafts in a ring, that leaves two choices for every thread: step up, or step down. Five steps make a letter. The dots above the cloth are the steps.</p>
+    </div>
+    <div>
+      <h2>Every letter meets every letter</h2>
+      <p>The same sequence runs across the warp and down the weft, then turns around and goes home, so the pattern always closes. Any patch of cloth is one letter crossing another. Point at it to see which two.</p>
+    </div>
+    <div>
+      <h2>What the moths can’t eat</h2>
+      <p>Each crossing says whether two threads agree. Lose most of them and the rest still pin the sentence down. Drag across the cloth to make holes of your own. When a letter finally goes, it leaves a dot.</p>
+    </div>
+  </section>
+</main>
+<script src="loom.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const DYES = { indigo: [38, 58, 104], madder: [142, 44, 38], walnut: [84, 58, 40], green: [48, 84, 62] };
+const LINEN = [226, 221, 207];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lamp = $('lamp'), canvas = $('cloth'), ctx = canvas.getContext('2d');
+let text = '', cloth = null, cell = 1, dpr = 1, dye = 'indigo', eaten = 0, moths = [], width = 0;
+
+// ---- Weaving ----
+function weave() {
+  dpr = Math.min(devicePixelRatio || 1, 3);
+  width = lamp.clientWidth;
+  dismissMoths();
+  eaten = 0;
+  hideBands();
+  if (!text) {
+    cloth = null; canvas.width = canvas.height = $('strip').width = $('strip').height = 0;
+    show();
+    return;
+  }
+  const N = Loom.threading(text).length - 1;
+  cell = Math.max(1, Math.min(Math.round(4 * dpr), Math.floor(Math.min(width, 640) * dpr / (2 * N))));
+  const cols = Math.max(Math.ceil(width * dpr / cell), N + 1);
+  const rows = Math.max(Math.ceil(Math.max(260, Math.min(620, innerHeight * .52)) * dpr / cell), N + 1);
+  cloth = Loom.weave(text, rows, cols);
+  const img = Loom.paint(cloth, cell, DYES[dye], LINEN);
+  size(canvas, img.width, img.height);
+  ctx.putImageData(new ImageData(img.data, img.width, img.height), 0, 0);
+  canvas.setAttribute('aria-label', `Cloth woven from the words: ${text}`);
+  strip();
+  show();
+}
+function size(c, w, h) { c.width = w; c.height = h; c.style.width = w / dpr + 'px'; c.style.height = h / dpr + 'px'; }
+
+const letterAt = (i) => {
+  const n = Math.floor((Loom.fold(i, cloth.N) - 1 - Loom.HEADER.length) / Loom.BITS);
+  return n < 0 ? null : text[n];
+};
+
+function strip() { // the threading draft, with a letter over each group of five
+  const c = $('strip'), g = c.getContext('2d'), rowH = Math.max(cell, Math.round(3 * dpr));
+  const wide = cell * Loom.BITS / dpr, letters = wide >= 7.5, top = letters ? Math.round(20 * dpr) : 0;
+  size(c, cloth.cols * cell, top + rowH * 4);
+  g.fillStyle = '#e8e4d8';
+  g.font = `${Math.min(15, wide * 1.5) * dpr}px Optima, Candara, sans-serif`;
+  g.textAlign = 'center';
+  for (let i = 0; i < cloth.cols; i++) {
+    const j = Loom.fold(i, cloth.N), back = i % cloth.period > cloth.N;
+    g.globalAlpha = back ? .5 : 1;
+    g.fillRect(i * cell, top + (3 - cloth.walk[j]) * rowH, cell, rowH);
+    if (letters && j > Loom.HEADER.length && (j - 1 - Loom.HEADER.length) % Loom.BITS === 2) g.fillText(letterAt(i), (i + .5) * cell, 14 * dpr);
+  }
+}
+
+// ---- Reading ----
+let lastRead = '';
+function show() {
+  const found = cloth && Loom.read(cloth);
+  const share = cloth ? eaten / cloth.cells.length : 0;
+  const pct = share > .99 ? (share * 100).toFixed(1) : Math.round(share * 100);
+  $('label').textContent = !cloth ? 'The loom is empty' : 'Read back from the threads' + (eaten ? `, ${share < .005 ? 'under 1' : pct}% eaten` : '');
+  const say = !cloth ? '' : found ? found.text : 'Nothing left to read.';
+  if (say !== lastRead) $('reading').textContent = lastRead = say;
+}
+
+// ---- Damage ----
+function eat(x, y, radius) { // css pixels
+  if (!cloth) return;
+  const s = cell / dpr, R = radius / s, cx = x / s, cy = y / s;
+  for (let r = Math.max(0, Math.floor(cy - R)); r <= Math.min(cloth.rows - 1, cy + R); r++) {
+    for (let c = Math.max(0, Math.floor(cx - R)); c <= Math.min(cloth.cols - 1, cx + R); c++) {
+      const d = Math.hypot(r + .5 - cy, c + .5 - cx) / R, i = r * cloth.cols + c;
+      if (d > .7 + Math.random() * .3 || cloth.cells[i] === Loom.HOLE) continue;
+      cloth.cells[i] = Loom.HOLE; eaten++;
+      ctx.clearRect(c * cell, r * cell, cell, cell);
+    }
+  }
+  readSoon();
+}
+let pending = 0;
+function readSoon() { pending ||= setTimeout(() => { pending = 0; show(); }, 200); }
+
+const WINGS = '<g class="w"><path d="M16 11C12 1 3 0 1 5c-1 4 5 8 14 8zM16 11C20 1 29 0 31 5c1 4-5 8-14 8z" fill="#d8ccb0"/><path d="M15 13c-7 0-10 3-9 6 2 4 8 1 10-5 2 6 8 9 10 5 1-3-2-6-9-6z" fill="#bfae8b"/><circle cx="7" cy="6" r="1.6" fill="#5b4a33"/><circle cx="25" cy="6" r="1.6" fill="#5b4a33"/></g><path d="M16 8v10" stroke="#4a3b28" stroke-width="3" stroke-linecap="round"/><path d="M15.500 7L12 2M16.500 7L20 2" stroke="#4a3b28" fill="none"/>';
+function releaseMoth() {
+  if (!cloth) return;
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  el.setAttribute('class', 'moth'); el.setAttribute('viewBox', '0 0 32 24'); el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = WINGS;
+  lamp.append(el);
+  moths.push({ el, x: Math.random() * width, y: -20, tx: 0, ty: 0, meal: 0, bites: 0, t: Math.random() * 9 });
+  aim(moths[moths.length - 1]);
+  if (moths.length === 1) { last = performance.now(); requestAnimationFrame(fly); }
+  $('release').textContent = 'Release another';
+}
+function aim(m) { m.tx = Math.random() * width; m.ty = Math.random() * lamp.clientHeight; m.meal = 0; m.dir = Math.random() * 7; m.bites = 6 + Math.random() * 26; m.el.classList.remove('eating'); }
+function dismissMoths() { moths.forEach((m) => m.el.remove()); moths = []; $('release').textContent = 'Release a moth'; }
+let last = 0;
+function fly(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (const m of moths) {
+    const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy);
+    m.t += dt;
+    if (d > 6 && !m.meal) {
+      const v = Math.min(d, 260 * dt), wob = calm ? 0 : 130 * dt;
+      m.x += dx / d * v + Math.sin(m.t * 9) * wob; m.y += dy / d * v + Math.cos(m.t * 7) * wob;
+    } else {
+      m.el.classList.add('eating');
+      m.meal += dt * 12;
+      m.dir += (Math.random() - .5) * 14 * dt + 2.2 * dt; // nose around, curling back on itself
+      m.x += Math.cos(m.dir) * 34 * dt; m.y += Math.sin(m.dir) * 34 * dt;
+      eat(m.x, m.y, 5 + 5 * Math.abs(Math.sin(m.meal * .7)));
+      if (m.meal > m.bites) aim(m);
+    }
+    m.el.style.transform = `translate(${m.x}px,${m.y}px) rotate(${Math.sin(m.t * 3) * 25}deg)`;
+  }
+  if (moths.length) requestAnimationFrame(fly);
+}
+
+// ---- Pointing ----
+const spot = (e) => { const b = lamp.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+function hideBands() { $('col').style.display = $('row').style.display = 'none'; $('cross').textContent = ''; }
+function band(el, i, across) {
+  const j = Loom.fold(i, cloth.N), H = Loom.HEADER.length, B = Loom.BITS, s = cell / dpr;
+  const n = Math.floor((j - 1 - H) / B), base = i - i % cloth.period, back = i % cloth.period > cloth.N;
+  let from = n < 0 ? 0 : H + 1 + n * B, to = n < 0 ? H + 1 : from + B;
+  if (back) [from, to] = [cloth.period - to + 1, cloth.period - from + 1];
+  Object.assign(el.style, { display: 'block' }, across
+    ? { left: (base + from) * s + 'px', width: (to - from) * s + 'px', top: 0, height: '100%' }
+    : { top: (base + from) * s + 'px', height: (to - from) * s + 'px', left: 0, width: '100%' });
+}
+const named = (ch) => (ch === null ? 'the opening' : ch === ' ' ? 'a space' : ch);
+lamp.addEventListener('pointermove', (e) => {
+  if (!cloth) return;
+  const [x, y] = spot(e);
+  if (e.buttons && e.pointerType !== 'touch') { hideBands(); return eat(x, y, 11); }
+  const c = Math.floor(x * dpr / cell), r = Math.floor(y * dpr / cell);
+  if (c < 0 || r < 0 || c >= cloth.cols || r >= cloth.rows) return hideBands();
+  band($('col'), c, true); band($('row'), r, false);
+  $('cross').textContent = `Here, ${named(letterAt(c))} crosses ${named(letterAt(r))}.`;
+});
+lamp.addEventListener('pointerleave', hideBands);
+lamp.addEventListener('pointerdown', (e) => { if (e.button === 0) { e.preventDefault(); eat(...spot(e), 11); } });
+
+// ---- Controls ----
+const words = $('words');
+function fit() { words.style.height = 'auto'; words.style.height = words.scrollHeight + 1 + 'px'; }
+function typed() {
+  words.value = words.value.replace(/\n/g, ' ');
+  fit();
+  const n = Loom.normalize(words.value);
+  $('note').textContent = n.dropped.length ? `Left out ${n.dropped.join(' ')} — the loom knows a to z, space, and . , '` : '';
+  if (n.text === text) return;
+  text = n.text;
+  try { history.replaceState(null, '', '#' + encodeURIComponent(text)); } catch {}
+  weave();
+}
+words.addEventListener('input', () => { lamp.classList.remove('weaving'); typed(); });
+words.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+$('release').onclick = releaseMoth;
+$('mend').onclick = weave;
+document.querySelectorAll('[name=dye]').forEach((r) => r.onchange = () => {
+  dye = document.documentElement.dataset.dye = r.value;
+  weave();
+});
+function save(blob, ext) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (text.replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cloth') + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('png').onclick = () => cloth && canvas.toBlob((b) => save(b, '.png'));
+$('wif').onclick = () => cloth && save(new Blob([Loom.wif(text, DYES[dye], LINEN)], { type: 'text/plain' }), '.wif');
+
+async function readImage(file) {
+  const fail = () => { $('note').textContent = 'No words found. It needs a cloth saved from here, at its original size.'; };
+  try {
+    const bmp = await createImageBitmap(file);
+    if (bmp.width * bmp.height > 4e7) return fail();
+    const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+    const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+    const grid = Loom.scan(g.getImageData(0, 0, c.width, c.height));
+    const found = grid && Loom.read(grid);
+    if (!found) return fail();
+    if (!found.lost) { words.value = found.text; typed(); }
+    $('note').textContent = found.lost ? `That cloth is badly eaten. It says: ${found.text}` : `That cloth says: ${found.text}`;
+  } catch { fail(); }
+}
+$('file').onchange = (e) => { if (e.target.files[0]) readImage(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer.files[0]) readImage(e.dataTransfer.files[0]); });
+
+function fromHash() { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }
+addEventListener('hashchange', () => { words.value = fromHash(); typed(); });
+let timer;
+addEventListener('resize', () => { fit(); if (lamp.clientWidth !== width) { clearTimeout(timer); timer = setTimeout(weave, 150); } });
+
+words.value = fromHash() || 'the light is coming back';
+lamp.classList.add('weaving');
+typed();
+</script>
+</body>
+</html>

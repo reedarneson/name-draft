@@ -61,8 +61,8 @@ haven't proved that no real sentence has a shorter twin.
 
 ## Weaving it for real
 
-"Save for a real loom" writes a [WIF](https://en.wikipedia.org/wiki/WIF_(weaving))
-file: four shafts, six treadles, with plain-weave tabby between the pattern
+"Save for a real loom" writes a WIF file, the
+format weaving software shares: four shafts, six treadles, with plain-weave tabby between the pattern
 picks. A test weaves the file by its own tie-up and checks it against the
 screen. It has not been near an actual loom. If you try it, sample first.
 
